@@ -1,3 +1,5 @@
+//기존 import 목록
+
 import './App.css';
 import Header from './components/Header/header'
 import Controls from './components/Controls/controls'
@@ -7,6 +9,10 @@ import Settings from './components/Settings/settings'
 import { useState, useEffect } from 'react';
 import useSound from 'use-sound'
 import timesUpSfx from './sounds/timesUp.mp3'
+
+//추가 import
+
+import SubjectSelector from "./components/SubjectSelector/SubjectSelector";
 
 
 function App() {
@@ -30,13 +36,15 @@ function App() {
 
 //추가 state
 
-//과목 선택 기능
+//선택 가능 과목 배열
 const [subject, setSubject]= useState([
 "국어",
 "영어",
 "수학",
 ])
 //아아ㅣ디 구현 해야할까?
+
+const [selectedSubject, setSelectedSubject] = useState("수학");
 
 
   useEffect(() => {
