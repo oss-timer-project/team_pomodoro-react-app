@@ -1,0 +1,39 @@
+.pet-card {
+  margin: 20px auto;
+  padding: 18px 24px;
+  max-width: 260px;
+  border-radius: 18px;
+  background: rgba(233, 248, 255, 0.15);
+  border: 1px solid rgba(0, 0, 0, 0.096);
+  text-align: center;
+  color: #ffffff;
+}
+
+.pet-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pet-image {
+  width: 130px;
+  height: 130px;
+  object-fit: contain;
+  display: block;
+  margin: 10px auto;
+}
+
+.pet-name {
+  margin: 10px 0 4px;
+  font-size: 18px;
+  letter-spacing: 0.05em;
+}
+
+.pet-type {
+  margin: 0;
+  font-size: 15px;
+  opacity: 1;
+}
