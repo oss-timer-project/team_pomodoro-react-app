@@ -41,10 +41,22 @@ const [subject, setSubject]= useState([
 "국어",
 "영어",
 "수학",
-])
-//아아ㅣ디 구현 해야할까?
+]);//아아ㅣ디 구현 해야할까?
 
+//과목 선택
 const [selectedSubject, setSelectedSubject] = useState("수학");
+
+//과목 추가
+const addSubject = (name) => {
+  if (subjects.includes(name)) {alert("이미 존재하는 과목입니다.");
+    
+    
+    return;
+  }
+
+  setSubjects([...subjects, name]);
+  setSelectedSubject(name);
+};
 
 
   useEffect(() => {
@@ -134,6 +146,18 @@ const [selectedSubject, setSelectedSubject] = useState("수학");
                 setSecondsLeft={setSecondsLeft}
                 timerMode={timerMode}
                 />
+{/*추가 경로*/}
+<SubjectSelector
+      subjects={subjects}
+      selectedSubject={selectedSubject}
+      onSelect={setSelectedSubject}
+      onAdd={addSubject}
+    />
+
+
+
+
+
     </div>
   );
 }
