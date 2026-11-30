@@ -8,9 +8,9 @@
   box-sizing: border-box;
 }
 
-:root {
+:root { /*백그라운드 바디 원래 색 : 1e213f*/
   --accent-color: #f87070;
-  --background-body: #1e213f;
+  --background-body: #ffffff;
   --text: #d7e0ff;
   --text-dark: #1e213f;
   --background-preferences: #ffffff;

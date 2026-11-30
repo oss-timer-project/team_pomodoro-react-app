@@ -37,14 +37,14 @@ function App() {
 //추가 state
 
 //선택 가능 과목 배열
-const [subject, setSubject]= useState([
+const [subjects, setSubjects]= useState([
 "국어",
 "영어",
 "수학",
 ]);//아아ㅣ디 구현 해야할까?
 
 //과목 선택
-const [selectedSubject, setSelectedSubject] = useState("수학");
+const [selectedSubject, setSelectedSubject] = useState("국어");
 
 //과목 추가
 const addSubject = (name) => {
