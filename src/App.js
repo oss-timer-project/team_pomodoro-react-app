@@ -10,6 +10,8 @@ import timesUpSfx from './sounds/timesUp.mp3'
 
 
 function App() {
+
+  //기존 state
   const [ settingsVisible, setSettingsVisible ] = useState(false)
   const [ timerMode, setTimerMode ] = useState('pomo')   // options: pomo, short, long
   const [ pomoLength, setPomoLength ] = useState(25)
@@ -25,6 +27,17 @@ function App() {
   const [ timesUp ] = useSound(timesUpSfx, {
                                 volume: volume,
                               })
+
+//추가 state
+
+//과목 선택 기능
+const [subject, setSubject]= useState([
+"국어",
+"영어",
+"수학",
+])
+//아아ㅣ디 구현 해야할까?
+
 
   useEffect(() => {
     if(isActive) {
