@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { getPokemonById } from '../../api/pokemonApi';
 import { calculatePokemonGrowth } from '../../utils/pokemonGrowth';
 import { DEFAULT_FAMILY_ID } from '../../data/pokemonFamilies';
+import './PetDisplay.css';
 
 function PetDisplay({
   subjectName = '기본 과목',
