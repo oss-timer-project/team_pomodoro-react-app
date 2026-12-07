@@ -13,7 +13,8 @@ import timesUpSfx from './sounds/timesUp.mp3'
 //추가 import
 
 import SubjectSelector from "./components/SubjectSelector/SubjectSelector";
-
+import UseStudyTimes from "./components/hook/useStudyTimes";
+import SubjectDisplay from "./page/subjectDisplay";
 
 function App() {
 
@@ -36,46 +37,50 @@ function App() {
 
 //추가 state
 
+const { studyTimes, recordStudySecond } = UseStudyTimes();
+
 //선택 가능 과목 배열
-const [subjects, setSubjects]= useState([
-"국어",
-"영어",
-"수학",
-]);//아아ㅣ디 구현 해야할까?
+const [subjects, setSubjects] = useState(() => [
+  ...new Set(["국어", "영어", "수학", ...studyTimes.keys()]),
+]);
 
 //과목 선택
 const [selectedSubject, setSelectedSubject] = useState("국어");
 
 //과목 추가
 const addSubject = (name) => {
+  if (!name) return;
   if (subjects.includes(name)) {alert("이미 존재하는 과목입니다.");
     
     
     return;
   }
-
   setSubjects([...subjects, name]);
-  setSelectedSubject(name);
-};
+  setSelectedSubject(name);};
+
+  //탭 선택 여부, 기본 설정은 메인페이지
+const [activeTab, setActiveTab]= useState("main");
+
+
 
 
   useEffect(() => {
-    if(isActive) {
-      const interval = setInterval(() => {
-        setSecondsLeft(secondsLeft => secondsLeft - 1)
-      }, 1000)
-    
-      if(secondsLeft === 0) {
-        clearInterval(interval)
-        setIsActive(false)
-        setButtonText('')
-        timesUp()
-      }
+    if (!isActive) return
 
-      return () => clearInterval(interval)
+    if (secondsLeft <= 0) {
+      setIsActive(false)
+      setButtonText('')
+      timesUp()
+      return
     }
-    
-  }, [isActive, secondsLeft, timesUp]);
+
+    const timeout = setTimeout(() => {
+      if (timerMode === 'pomo') recordStudySecond(selectedSubject)
+      setSecondsLeft(secondsLeft - 1)
+    }, 1000)
+
+    return () => clearTimeout(timeout)
+  }, [isActive, secondsLeft, timesUp, timerMode, selectedSubject, recordStudySecond]);
 
 
   const toggleSettingsVisibility = (event) => {
@@ -106,6 +111,20 @@ const addSubject = (name) => {
   return (
     <div className="pomodoro-app">
       <Header title="pomodoro" />
+      <nav aria-label="페이지 선택">
+      <button type="button" onClick={() => setActiveTab("main")}>
+         메인
+      </button>
+       <button type="button" onClick={() => setActiveTab("mySubject")}>
+         공부 시간 상세
+      </button>
+      <button type="button" onClick={() => setActiveTab("myPet")}>
+        펫 양육 상세
+        </button>
+      </nav>
+
+{activeTab === "main" && (
+  <>
       <Controls
         timerMode={timerMode}
         setTimerMode={setTimerMode}
@@ -153,11 +172,32 @@ const addSubject = (name) => {
       onSelect={setSelectedSubject}
       onAdd={addSubject}
     />
+    <p>{selectedSubject} 누적 공부 시간 {formatTimeLeft(studyTimes.get(selectedSubject) ?? 0)}</p>
 
 
 
+<subjectDisplay
+subjects={subjects}
+studyTimes={studyTimes} />
 
 
+          <p>
+            {selectedSubject} 누적 공부 시간{" "}
+            {formatTimeLeft(studyTimes.get(selectedSubject) ?? 0)}
+          </p>
+        </>
+      )}
+
+      {activeTab === "mySubject" && (
+        <SubjectDisplay subjects={subjects} studyTimes={studyTimes} />
+      )}
+
+      {activeTab === "myPet" && (
+        <section>
+          <h2>펫 양육 상세</h2>
+          <p>펫 화면을 준비 중이에요.</p>
+        </section>
+      )}
     </div>
   );
 }

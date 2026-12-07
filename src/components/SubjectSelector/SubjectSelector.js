@@ -11,7 +11,7 @@ if (name)
       <h2>오늘 공부할 과목을 선택하세요!</h2>
 
       <select value={selectedSubject}//선택
-      onchage={(e)=>onSelect(e.target.value)}>
+      onChange={(e)=>onSelect(e.target.value)}>
 
      {subjects.map((subject) => (//선택 옵션 value는 subjects에서 가져오기
           <option key={subject} value={subject}>
