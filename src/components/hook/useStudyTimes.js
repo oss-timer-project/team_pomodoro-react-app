@@ -13,8 +13,9 @@ function readStudyTimes() {
   ));
 }
 
-export default function useStudyTimes() {
+export default function useStudyTimes(demoSeconds = null) {
   const [studyTimes, setStudyTimes] = useState(() => {
+    if (demoSeconds !== null) return demoSeconds > 0 ? new Map([['국어', demoSeconds]]) : new Map();
     try {
       return readStudyTimes();
     } catch {
@@ -22,7 +23,7 @@ export default function useStudyTimes() {
     }
   });
   const latestTimes = useRef(studyTimes);
-  const useStoredTimes = useRef(true);
+  const useStoredTimes = useRef(demoSeconds === null);
 
   const recordStudySecond = useCallback((subject) => {
     let nextTimes = new Map(latestTimes.current);

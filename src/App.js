@@ -35,22 +35,34 @@ function formatTime(seconds) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
-function KongiAvatar() {
+function KongiAvatar({ stage }) {
   return (
-    <div className="kongi-avatar" aria-hidden="true">
+    <div className="kongi-avatar" data-stage={stage} aria-hidden="true">
       <span className="kongi-avatar__sprout" />
+      {stage === 3 && <span className="kongi-avatar__flower">✿</span>}
       <span className="kongi-avatar__face" />
     </div>
   );
 }
 
 function App() {
-  const [activeTab, setActiveTab] = useState('timer');
+  const [demo] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('demo') !== '1') return null;
+
+    const requestedLevel = params.get('level');
+    if (['1', '2', '3'].includes(requestedLevel)) {
+      return { initialXp: (Number(requestedLevel) - 1) * xpPerLevel, initialTab: 'pokemon' };
+    }
+
+    return { initialXp: xpPerLevel - 5, initialTab: 'timer' };
+  });
+  const [activeTab, setActiveTab] = useState(demo?.initialTab ?? 'timer');
   const [timerMode, setTimerMode] = useState('pomo');
   const [secondsLeft, setSecondsLeft] = useState(durations.pomo * 60);
   const [isActive, setIsActive] = useState(false);
   const [timesUp] = useSound(timesUpSfx, { volume });
-  const { studyTimes, recordStudySecond } = useStudyTimes();
+  const { studyTimes, recordStudySecond } = useStudyTimes(demo?.initialXp ?? null);
   const [subjects, setSubjects] = useState(() => [
     ...new Set(['국어', '영어', '수학', ...readSavedSubjects(), ...studyTimes.keys()]),
   ]);
@@ -65,7 +77,7 @@ function App() {
     }
     const nextSubjects = [...availableSubjects, name];
     try {
-      window.localStorage.setItem(SUBJECTS_KEY, JSON.stringify(nextSubjects));
+      if (!demo) window.localStorage.setItem(SUBJECTS_KEY, JSON.stringify(nextSubjects));
     } catch {
       window.alert('이 브라우저에 과목을 저장할 수 없어요. 현재 화면에서만 추가됩니다.');
     }
@@ -98,6 +110,8 @@ function App() {
 
   const totalStudySeconds = [...studyTimes.values()].reduce((total, seconds) => total + seconds, 0);
   const level = Math.floor(totalStudySeconds / xpPerLevel) + 1;
+  const stage = Math.min(level, 3);
+  const stageName = ['새싹', '잎사귀', '꽃'][stage - 1];
   const levelXp = totalStudySeconds % xpPerLevel;
   const duration = durations[timerMode] * 60;
   const nextMode = timerMode === 'pomo' ? 'short' : 'pomo';
@@ -106,6 +120,7 @@ function App() {
     <div className="pomodoro-app">
       <header className="app-header">
         <Header title="Pomodoro" />
+        {demo && <p>발표 모드 · 예시 기록에서 시작하며 이번 공부 시간은 저장되지 않아요.</p>}
       </header>
 
       <main className="app-main">
@@ -138,7 +153,7 @@ function App() {
               </section>
               <section className="panel pet-summary" aria-labelledby="pet-summary-title">
                 <h2 id="pet-summary-title">내 펫</h2>
-                <KongiAvatar />
+                <KongiAvatar stage={stage} />
                 <p>{samplePet.name} · 레벨 {level}</p>
                 <button type="button" onClick={() => setActiveTab('pokemon')}>성장 화면 열기</button>
               </section>
@@ -160,9 +175,9 @@ function App() {
             <div className="pokemon-layout">
               <section className="partner-slot" aria-labelledby="partner-title">
                 <h3 className="section-heading" id="partner-title">내 파트너</h3>
-                <KongiAvatar />
+                <KongiAvatar stage={stage} />
                 <p>{samplePet.name} · 레벨 {level}</p>
-                <p>샘플 파트너</p>
+                <p>성장 단계 · {stageName}</p>
               </section>
               <section aria-labelledby="growth-title">
                 <h3 className="section-heading" id="growth-title">성장 현황</h3>

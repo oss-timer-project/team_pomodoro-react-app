@@ -73,3 +73,48 @@ it('levels up the sample pet when actual focus reaches 25 minutes', () => {
   expect(screen.getByText('1500 XP')).toBeInTheDocument();
   expect(screen.getByRole('progressbar', { name: '다음 레벨 진행도' })).toHaveAttribute('value', '0');
 });
+
+it('shows a timer-driven stage change in demo mode without saving example XP', () => {
+  window.history.replaceState(null, '', '/?demo=1');
+  window.localStorage.setItem('pomodoro.studyTimes', JSON.stringify({ 영어: 12 }));
+  try {
+    render(<App />);
+    expect(screen.getByText(/발표 모드/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '시작' }));
+    fireEvent.click(screen.getByRole('button', { name: '성장 화면 열기' }));
+    expect(screen.getByText('성장 단계 · 새싹')).toBeInTheDocument();
+
+    for (let second = 0; second < 5; second += 1) {
+      act(() => jest.advanceTimersByTime(1000));
+    }
+
+    expect(screen.getByText('성장 단계 · 잎사귀')).toBeInTheDocument();
+    expect(screen.getByText('1500 XP')).toBeInTheDocument();
+    expect(JSON.parse(window.localStorage.getItem('pomodoro.studyTimes'))).toEqual({ 영어: 12 });
+  } finally {
+    window.history.replaceState(null, '', '/');
+  }
+});
+
+it.each([
+  [1, '새싹', 0],
+  [2, '잎사귀', 1500],
+  [3, '꽃', 3000],
+])('opens the stage preview for level %i directly', (level, stage, xp) => {
+  window.history.replaceState(null, '', `/?demo=1&level=${level}`);
+  window.localStorage.setItem('pomodoro.studyTimes', JSON.stringify({ 영어: 12 }));
+  try {
+    render(<App />);
+    expect(screen.getByRole('button', { name: '포켓몬 성장' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByText(`성장 단계 · ${stage}`)).toBeInTheDocument();
+    expect(screen.getByText(`${xp} XP`)).toBeInTheDocument();
+
+    if (level === 1) {
+      fireEvent.click(screen.getByRole('button', { name: '공부 기록' }));
+      expect(screen.getByText('아직 공부 기록이 없어요.')).toBeInTheDocument();
+    }
+    expect(JSON.parse(window.localStorage.getItem('pomodoro.studyTimes'))).toEqual({ 영어: 12 });
+  } finally {
+    window.history.replaceState(null, '', '/');
+  }
+});

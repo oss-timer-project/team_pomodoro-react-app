@@ -562,3 +562,24 @@ input[type="number"]::-webkit-inner-spin-button:active {
   border-bottom: 2px solid currentColor;
   border-radius: 50%;
 }
+
+.kongi-avatar[data-stage='2'] .kongi-avatar__sprout::before,
+.kongi-avatar[data-stage='2'] .kongi-avatar__sprout::after {
+  width: 1250%;
+  height: 15px;
+  background: currentColor;
+}
+
+.kongi-avatar[data-stage='3'] .kongi-avatar__sprout::before,
+.kongi-avatar[data-stage='3'] .kongi-avatar__sprout::after { display: none; }
+
+.kongi-avatar__flower {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.partner-slot .kongi-avatar__flower { font-size: 1.9rem; }
