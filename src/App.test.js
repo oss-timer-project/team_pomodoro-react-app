@@ -42,9 +42,9 @@ it('records focus seconds across tabs and excludes short breaks', () => {
   const navigation = screen.getByRole('navigation', { name: '페이지 선택' });
   expect([...navigation.querySelectorAll('button')].map((button) => button.textContent))
     .toEqual(['공부 기록', '타이머', '포켓몬 성장']);
-  fireEvent.click(screen.getByRole('button', { name: '성장 화면 열기' }));
+  fireEvent.click(screen.getByRole('button', { name: '포켓몬 성장' }));
   expect(screen.getByRole('button', { name: '포켓몬 성장' })).toHaveAttribute('aria-current', 'page');
-  expect(screen.getByText('이 펫의 누적 집중 시간 (분:초)').nextElementSibling).toHaveTextContent('0:01');
+  expect(screen.getByText('이 펫의 집중 시간').nextElementSibling).toHaveTextContent('0:01');
   expect(screen.getByText('1단계')).toBeInTheDocument();
   expect(screen.getByText('1 XP')).toBeInTheDocument();
 });
@@ -74,12 +74,12 @@ it.each([
 ])('derives growth from %i seconds summed across subjects', (seconds, stage, goals, goal, remaining) => {
   window.localStorage.setItem('pomodoro.studyTimes', JSON.stringify({ 국어: 900, 영어: seconds - 900 }));
   render(<App />);
-  fireEvent.click(screen.getByRole('button', { name: '성장 화면 열기' }));
+  fireEvent.click(screen.getByRole('button', { name: '포켓몬 성장' }));
   expect(screen.getByText(`${stage}단계`)).toBeInTheDocument();
   expect(screen.getByText(goals)).toBeInTheDocument();
   if (goal) {
     expect(screen.getByRole('progressbar', { name: `다음 목표 (${goal}) 진행도` })).toBeInTheDocument();
-    expect(screen.getByText('다음 목표까지 (분:초)').nextElementSibling).toHaveTextContent(remaining);
+    expect(screen.getByText('다음 목표까지').nextElementSibling).toHaveTextContent(remaining);
   } else {
     expect(screen.getByText('모든 목표 달성')).toBeInTheDocument();
     expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
@@ -139,7 +139,7 @@ it('removes a subject from the selector while keeping its records and allows res
 
     render(<App />);
     expect(screen.queryByRole('option', { name: '국어' })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: '성장 화면 열기' }));
+    fireEvent.click(screen.getByRole('button', { name: '포켓몬 성장' }));
     expect(screen.getByText('1800 XP')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: '타이머' }));
@@ -168,14 +168,16 @@ it('unlocks a new pet, carries excess time forward only once, and restores the r
     .mockImplementation(async (id) => ({ id, name: 'pokemon', image: '/pokemon.png', types: ['grass'] }));
 
   const { unmount } = render(<App />);
+  expect(screen.queryByRole('heading', { name: '내 펫' })).not.toBeInTheDocument();
+  expect(getPokemonById).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: '포켓몬 성장' }));
   expect(await screen.findByRole('button', { name: '다시 불러오기' })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: '다시 불러오기' }));
   expect(await screen.findByRole('img', { name: '이상해꽃' })).toHaveAttribute('src', '/pokemon.png');
-
-  fireEvent.click(screen.getByRole('button', { name: '성장 화면 열기' }));
   expect(screen.queryByRole('status', { name: '해금 티켓' })).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: '파트너 둘러보기' }));
-  const candidates = screen.getByRole('region', { name: '파트너 둘러보기' });
+  const dialog = screen.getByRole('dialog', { name: '파트너 둘러보기' });
+  const candidates = within(dialog).getByRole('region', { name: '파트너 둘러보기' });
   expect(within(candidates).getByRole('status', { name: '해금 티켓' })).toHaveTextContent('1');
   const candidateImages = candidates.querySelectorAll('img');
   expect(candidateImages).toHaveLength(1);
@@ -190,6 +192,7 @@ it('unlocks a new pet, carries excess time forward only once, and restores the r
   expect(within(screen.getByRole('region', { name: '파트너 둘러보기' })).getByRole('button', { name: /꼬부기/ }))
     .toBeDisabled();
 
+  fireEvent.click(screen.getByRole('button', { name: '둘러보기 닫기' }));
   fireEvent.click(screen.getByRole('button', { name: '이전 펫' }));
   expect(await screen.findByRole('img', { name: '이상해꽃' })).toBeInTheDocument();
   expect(screen.getByText('6000 XP')).toBeInTheDocument();
@@ -200,16 +203,18 @@ it('unlocks a new pet, carries excess time forward only once, and restores the r
   unmount();
 
   render(<App />);
+  fireEvent.click(screen.getByRole('button', { name: '포켓몬 성장' }));
   expect(await screen.findByRole('img', { name: '꼬부기' })).toBeInTheDocument();
   expect(JSON.parse(window.localStorage.getItem('pomodoro.petRoster.v1'))).toEqual(['bulbasaur', 'squirtle']);
 });
 
 it('lets users browse before studying and only shows artwork for adopted partners', () => {
   render(<App />);
-  fireEvent.click(screen.getByRole('button', { name: '성장 화면 열기' }));
+  fireEvent.click(screen.getByRole('button', { name: '포켓몬 성장' }));
   expect(screen.queryByRole('status', { name: '해금 티켓' })).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: '파트너 둘러보기' }));
-  const candidates = screen.getByRole('region', { name: '파트너 둘러보기' });
+  const dialog = screen.getByRole('dialog', { name: '파트너 둘러보기' });
+  const candidates = within(dialog).getByRole('region', { name: '파트너 둘러보기' });
   expect(within(candidates).getByRole('status', { name: '해금 티켓' })).toHaveTextContent('0');
   const choices = within(candidates).getAllByRole('button');
   expect(choices).toHaveLength(5);
@@ -241,4 +246,16 @@ it('skips the welcome screen for existing study records', () => {
   window.localStorage.setItem('pomodoro.studyTimes', JSON.stringify({ 국어: 10 }));
   render(<App />);
   expect(screen.getByRole('timer')).toBeInTheDocument();
+});
+
+it('closes partner browsing with Escape or the close button', () => {
+  render(<App />);
+  fireEvent.click(screen.getByRole('button', { name: '포켓몬 성장' }));
+  fireEvent.click(screen.getByRole('button', { name: '파트너 둘러보기' }));
+  fireEvent.keyDown(screen.getByRole('dialog', { name: '파트너 둘러보기' }), { key: 'Escape' });
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+  fireEvent.click(screen.getByRole('button', { name: '파트너 둘러보기' }));
+  fireEvent.click(screen.getByRole('button', { name: '둘러보기 닫기' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });

@@ -2,18 +2,17 @@ import './App.css';
 import { useState, useEffect } from 'react';
 import useSound from 'use-sound';
 import Header from './components/Header/header';
-import Controls from './components/Controls/controls';
 import TimerDisplay from './components/TimerDisplay/timerdisplay';
 import SubjectSelector from './components/SubjectSelector/SubjectSelector';
 import useStudyTimes from './components/hook/useStudyTimes';
 import SubjectDisplay from './page/subjectDisplay';
 import PetPage from './pages/PetPage';
-import PetDisplay from './components/PetDisplay/PetDisplay';
 import { usePetRoster } from './hooks/usePetRoster';
-import { calculateRosterPetGrowth, getFamilyById, PET_GROWTH_SECONDS } from './utils/pokemonGrowth';
+import { getFamilyById, PET_GROWTH_SECONDS } from './utils/pokemonGrowth';
 import { getPokemonArtworkUrl, GROWTH_GOALS_MINUTES } from './data/pokemonFamilies';
 import timesUpSfx from './sounds/timesUp.mp3';
 
+const SERVICE_NAME = 'Timegotchi';
 const durations = { pomo: 25, short: 5 };
 const volume = 0;
 const SUBJECTS_KEY = 'pomodoro.subjects';
@@ -51,6 +50,7 @@ function WelcomeScreen({ partner, onStart, isDemo }) {
   return (
     <main className="pomodoro-app welcome-screen" aria-labelledby="welcome-title">
       <div className="welcome-content">
+        <span className="welcome-brand">{SERVICE_NAME}</span>
         <h1 id="welcome-title">공부한 만큼, 파트너가 자라요.</h1>
         <img className="welcome-partner" src={getPokemonArtworkUrl(partner.id)}
           alt={partner.name} width="128" height="128" />
@@ -144,7 +144,6 @@ function App() {
 
   const totalStudySeconds = [...studyTimes.values()].reduce((total, seconds) => total + seconds, 0);
   const { roster, hasTicket, addPet } = usePetRoster(totalStudySeconds, { persist: !demo });
-  const petGrowth = calculateRosterPetGrowth(roster, roster.length - 1, totalStudySeconds);
   const duration = durations[timerMode] * 60;
   const nextMode = timerMode === 'pomo' ? 'short' : 'pomo';
 
@@ -169,44 +168,43 @@ function App() {
   return (
     <div className="pomodoro-app">
       <header className="app-header">
-        <Header title="Pomodoro" />
-        {demo && <p>발표 모드 · 이 화면에서 바꾼 시간은 저장되지 않아요.</p>}
+        <Header title={SERVICE_NAME} />
+        {demo && <p>발표 모드</p>}
       </header>
 
       <main className="app-main">
         {activeTab === 'timer' && (
-          <section className="timer-layout" aria-labelledby="timer-title">
-            <div className="panel timer-panel">
-              <h2 id="timer-title">타이머</h2>
-              <Controls timerMode={timerMode} durations={durations}
-                onModeChange={selectMode} volume={volume} />
-              <TimerDisplay
-                percentage={secondsLeft / duration * 100}
-                timeLeft={formatTime(secondsLeft)}
-                isActive={isActive}
-                setIsActive={setIsActive}
-                buttonText={secondsLeft === duration ? '시작' : '계속하기'}
-                volume={volume}
-                onCompleteAction={() => selectMode(nextMode)}
-                completeLabel={nextMode === 'short' ? '짧은 휴식으로 전환' : '집중으로 전환'}
-                completeMessage={nextMode === 'short' ? '집중을 마쳤어요.' : '휴식을 마쳤어요.'}
-              />
+          <section aria-labelledby="timer-title">
+            <header className="page-heading"><h2 id="timer-title">타이머</h2></header>
+            <div className="timer-layout device-page-grid">
+              <div className="panel timer-panel">
+                <TimerDisplay
+                  timerMode={timerMode}
+                  durations={durations}
+                  onModeChange={selectMode}
+                  modeLabel={timerMode === 'pomo' ? '집중' : '짧은 휴식'}
+                  percentage={secondsLeft / duration * 100}
+                  timeLeft={formatTime(secondsLeft)}
+                  isActive={isActive}
+                  setIsActive={setIsActive}
+                  buttonText={secondsLeft === duration ? '시작' : '계속하기'}
+                  volume={volume}
+                  onCompleteAction={() => selectMode(nextMode)}
+                  completeLabel={nextMode === 'short' ? '짧은 휴식으로 전환' : '집중으로 전환'}
+                  completeMessage={nextMode === 'short' ? '집중을 마쳤어요.' : '휴식을 마쳤어요.'}
+                />
+              </div>
+              <aside className="timer-sidebar" aria-label="공부 과목 선택">
+                <section className="panel subject-panel">
+                  <SubjectSelector subjects={subjects} selectedSubject={selectedSubject}
+                    onSelect={setSelectedSubject} onAdd={addSubject} onRemove={removeSubject} disabled={isActive} />
+                  <dl className="subject-total">
+                    <dt>{selectedSubject} 누적 집중 시간</dt>
+                    <dd>{formatTime(studyTimes.get(selectedSubject) ?? 0)}</dd>
+                  </dl>
+                </section>
+              </aside>
             </div>
-            <aside className="timer-sidebar" aria-label="과목과 펫">
-              <section className="panel subject-panel">
-                <SubjectSelector subjects={subjects} selectedSubject={selectedSubject}
-                  onSelect={setSelectedSubject} onAdd={addSubject} onRemove={removeSubject} disabled={isActive} />
-                <dl className="subject-total">
-                  <dt>{selectedSubject} 누적 집중 시간</dt>
-                  <dd>{formatTime(studyTimes.get(selectedSubject) ?? 0)}</dd>
-                </dl>
-              </section>
-              <section className="panel pet-summary" aria-labelledby="pet-summary-title">
-                <h2 id="pet-summary-title">내 펫</h2>
-                <PetDisplay label="현재 파트너" growth={petGrowth} compact />
-                <button type="button" onClick={() => setActiveTab('pokemon')}>성장 화면 열기</button>
-              </section>
-            </aside>
           </section>
         )}
 

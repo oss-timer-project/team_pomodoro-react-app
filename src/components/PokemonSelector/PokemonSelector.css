@@ -49,25 +49,18 @@
   border: 1.5px solid var(--color-control-border, #768576);
   border-radius: var(--radius-control, 10px);
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
   color: var(--color-text, #24312A);
   font-family: inherit;
 }
 
 .pokemon-selector__item:enabled:hover {
   border-color: var(--color-primary-hover, #37513F);
-  transform: translateY(-2px);
 }
 
 .pokemon-selector__item:focus-visible {
   outline: var(--focus-width, 2px) solid var(--focus-color, #46634F);
   outline-offset: var(--focus-offset, 2px);
-}
-
-.pokemon-selector__item--selected {
-  background-color: var(--color-sage-soft, #E3EBDD);
-  border-color: var(--color-primary, #46634F);
-  border-width: 2px;
 }
 
 .pokemon-selector__img {
