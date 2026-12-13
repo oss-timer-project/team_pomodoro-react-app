@@ -59,9 +59,8 @@ const addSubject = (name) => {
   setSelectedSubject(name);};
 
   //탭 선택 여부, 기본 설정은 메인페이지
+  //탭 main,myPet, mySubject
 const [activeTab, setActiveTab]= useState("main");
-
-
 
 
   useEffect(() => {
@@ -166,21 +165,11 @@ const [activeTab, setActiveTab]= useState("main");
                 timerMode={timerMode}
                 />
 {/*추가 경로*/}
-<SubjectSelector
-      subjects={subjects}
-      selectedSubject={selectedSubject}
-      onSelect={setSelectedSubject}
-      onAdd={addSubject}
-    />
-    <p>{selectedSubject} 누적 공부 시간 {formatTimeLeft(studyTimes.get(selectedSubject) ?? 0)}</p>
-
-
-
-<subjectDisplay
-subjects={subjects}
-studyTimes={studyTimes} />
-
-
+        <SubjectSelector
+                subjects={subjects}
+                selectedSubject={selectedSubject}
+                onSelect={setSelectedSubject}
+                  onAdd={addSubject}/>
           <p>
             {selectedSubject} 누적 공부 시간{" "}
             {formatTimeLeft(studyTimes.get(selectedSubject) ?? 0)}
@@ -188,14 +177,18 @@ studyTimes={studyTimes} />
         </>
       )}
 
-      {activeTab === "mySubject" && (
-        <SubjectDisplay subjects={subjects} studyTimes={studyTimes} />
+
+{/*여기부터 과목 선택 페이지 */}
+
+{activeTab === "mySubject" && (
+        <SubjectDisplay 
+        subjects={subjects} 
+        studyTimes={studyTimes} />
       )}
 
       {activeTab === "myPet" && (
         <section>
-          <h2>펫 양육 상세</h2>
-          <p>펫 화면을 준비 중이에요.</p>
+          <p>아직 구현 안됨</p>
         </section>
       )}
     </div>
