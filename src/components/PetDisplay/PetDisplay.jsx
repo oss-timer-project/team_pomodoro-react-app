@@ -1,118 +1,77 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { getPokemonById } from '../../api/pokemonApi';
-import { calculatePokemonGrowth } from '../../utils/pokemonGrowth';
-import { DEFAULT_FAMILY_ID } from '../../data/pokemonFamilies';
+import { GROWTH_GOALS_SECONDS } from '../../utils/pokemonGrowth';
 import './PetDisplay.css';
 
-function PetDisplay({
-  subjectName = '기본 과목',
-  familyId = DEFAULT_FAMILY_ID,
-  studiedMinutes = 0,
-}) {
-  const growth = calculatePokemonGrowth(familyId, studiedMinutes);
+function formatTime(seconds) {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
 
-  const [pokemon, setPokemon] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+export default function PetDisplay({ label, growth, compact = false }) {
+  const { pokemonId, koreanName, stage, studiedSeconds, completedGoals, nextGoal, previousGoal } = growth;
+  const [result, setResult] = useState(null);
+  const [attempt, setAttempt] = useState(0);
+  const current = result?.id === pokemonId && result.attempt === attempt ? result : null;
 
   useEffect(() => {
-    let isMounted = true;
-
-    async function fetchEvolutionPokemon() {
-      setLoading(true);
-      setError('');
-
-      try {
-        const data = await getPokemonById(growth.pokemonId);
-        if (isMounted) {
-          setPokemon(data);
-        }
-      } catch (err) {
-        if (isMounted) {
-          setError(err.message || '포켓몬을 불러오지 못했습니다.');
-        }
-      } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
-      }
-    }
-
-    fetchEvolutionPokemon();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [growth.pokemonId]);
+    let active = true;
+    getPokemonById(pokemonId).then(
+      (pokemon) => { if (active) setResult({ id: pokemonId, attempt, pokemon }); },
+      () => { if (active) setResult({ id: pokemonId, attempt, failed: true }); },
+    );
+    return () => { active = false; };
+  }, [pokemonId, attempt]);
 
   return (
-    <section className="pet-card" aria-label="과목별 파트너 포켓몬 카드">
+    <section className={compact ? 'pet-card pet-card--compact' : 'pet-card'} aria-label={label}>
       <div className="pet-card__top">
-        <span className="pet-card__subject">{subjectName}</span>
-        <span className="pet-card__stage-badge">
-          {growth.stage}단계 · {growth.isMastered ? '최종 성장 완료' : '진화 육성 중'}
-        </span>
+        <span className="pet-card__subject">{label}</span>
+        <span className="pet-card__stage-badge">{stage}단계</span>
       </div>
-
-      {loading && (
-        <div className="pet-card__status">포켓몬 정보를 불러오는 중...</div>
+      <h3 className="pet-card__name">{koreanName}</h3>
+      {!current && <p role="status">포켓몬 정보를 불러오는 중…</p>}
+      {current?.failed && (
+        <div>
+          <p role="status">포켓몬 정보를 불러오지 못했어요.</p>
+          <button type="button" onClick={() => setAttempt(attempt + 1)}>다시 불러오기</button>
+        </div>
       )}
-
-      {!loading && error && (
-        <div className="pet-card__status pet-card__status--error">{error}</div>
-      )}
-
-      {!loading && !error && pokemon && (
+      {current?.pokemon && (
         <>
-          <div className="pet-card__artwork-box">
-            <img
-              src={pokemon.image}
-              alt={growth.koreanName}
-              className="pet-card__image"
-            />
-          </div>
-
-          <div className="pet-card__info">
-            <span className="pet-card__number">No. {pokemon.id}</span>
-            <h3 className="pet-card__name">
-              {growth.koreanName}{' '}
-              <span className="pet-card__en-name">({pokemon.name})</span>
-            </h3>
-            <div className="pet-card__types">
-              {pokemon.types.map((type) => (
-                <span key={type} className="pet-card__type-chip">
-                  {type.toUpperCase()}
-                </span>
-              ))}
+          {current.pokemon.image && (
+            <div className="pet-card__artwork-box">
+              <img src={current.pokemon.image} alt={koreanName} className="pet-card__image" />
             </div>
-          </div>
-
-          <div className="pet-card__progress-section">
-            <div className="pet-card__progress-labels">
-              <span>누적 {growth.studiedMinutes}분</span>
-              <span>
-                {growth.isMastered
-                  ? '목표 200분 달성!'
-                  : `다음 목표까지 ${growth.remainingMinutes}분 남음`}
-              </span>
+          )}
+          {!compact && (
+            <div className="pet-card__info">
+              <span className="pet-card__number">No. {current.pokemon.id}</span>
+              <span className="pet-card__en-name">{current.pokemon.name}</span>
+              <div className="pet-card__types">
+                {current.pokemon.types.map((type) => <span key={type} className="pet-card__type-chip">{type.toUpperCase()}</span>)}
+              </div>
             </div>
-            <div
-              className="pet-card__progress-track"
-              role="progressbar"
-              aria-valuenow={growth.progressPercent}
-              aria-valuemin={0}
-              aria-valuemax={100}
-            >
-              <div
-                className="pet-card__progress-fill"
-                style={{ width: `${growth.progressPercent}%` }}
-              />
-            </div>
-          </div>
+          )}
         </>
+      )}
+      {!compact && (
+        <dl className="pokemon-details">
+          <div><dt>이 펫의 누적 집중 시간 (분:초)</dt><dd>{formatTime(studiedSeconds)}</dd></div>
+          <div><dt>누적 경험치</dt><dd>{studiedSeconds} XP</dd></div>
+          <div><dt>달성한 성장 목표</dt><dd>{completedGoals} / {GROWTH_GOALS_SECONDS.length}</dd></div>
+          {nextGoal ? (
+            <>
+              <div>
+                <dt><span id="growth-progress-label">다음 목표 ({nextGoal / 60}분) 진행도</span></dt>
+                <dd><progress aria-labelledby="growth-progress-label" value={studiedSeconds - previousGoal} max={nextGoal - previousGoal} /></dd>
+              </div>
+              <div><dt>다음 목표까지 (분:초)</dt><dd>{formatTime(nextGoal - studiedSeconds)}</dd></div>
+            </>
+          ) : (
+            <div><dt>성장 목표</dt><dd>모든 목표 달성</dd></div>
+          )}
+        </dl>
       )}
     </section>
   );
 }
-
-export default PetDisplay;

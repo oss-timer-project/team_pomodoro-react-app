@@ -13,9 +13,9 @@ function readStudyTimes() {
   ));
 }
 
-export default function useStudyTimes(demoSeconds = null) {
+export default function useStudyTimes({ demo = false } = {}) {
   const [studyTimes, setStudyTimes] = useState(() => {
-    if (demoSeconds !== null) return demoSeconds > 0 ? new Map([['국어', demoSeconds]]) : new Map();
+    if (demo) return new Map();
     try {
       return readStudyTimes();
     } catch {
@@ -23,7 +23,7 @@ export default function useStudyTimes(demoSeconds = null) {
     }
   });
   const latestTimes = useRef(studyTimes);
-  const useStoredTimes = useRef(demoSeconds === null);
+  const useStoredTimes = useRef(!demo);
 
   const recordStudySecond = useCallback((subject) => {
     let nextTimes = new Map(latestTimes.current);
@@ -48,5 +48,25 @@ export default function useStudyTimes(demoSeconds = null) {
     }
   }, []);
 
-  return { studyTimes, recordStudySecond };
+  const adjustDemoStudyTime = (delta, minimum) => {
+    if (!demo) return;
+    const nextTimes = new Map(latestTimes.current);
+    if (delta > 0) {
+      nextTimes.set('국어', (nextTimes.get('국어') ?? 0) + delta);
+    } else {
+      const total = [...nextTimes.values()].reduce((sum, value) => sum + value, 0);
+      let remaining = Math.min(-delta, Math.max(0, total - minimum));
+      for (const [subject, seconds] of nextTimes) {
+        if (remaining === 0) break;
+        const removed = Math.min(seconds, remaining);
+        if (removed === seconds) nextTimes.delete(subject);
+        else nextTimes.set(subject, seconds - removed);
+        remaining -= removed;
+      }
+    }
+    latestTimes.current = nextTimes;
+    setStudyTimes(nextTimes);
+  };
+
+  return { studyTimes, recordStudySecond, adjustDemoStudyTime };
 }

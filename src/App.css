@@ -51,6 +51,7 @@ body {
   min-height: 44px;
 }
 .subject-actions select { flex: 1; min-width: 90px; }
+.subject-edit-actions { display: flex; gap: 8px; }
 .subject-panel .subject-total { margin-top: 24px; padding-top: 16px; }
 .subject-total dt, .pokemon-details dt { font-size: .9rem; }
 .subject-total dd { font-size: 1.8rem; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -504,82 +505,24 @@ input[type="number"]::-webkit-inner-spin-button:active {
 .pokedex-control button { margin-top: 0; }
 .partner-slot { min-height: 180px; padding: 16px; border: 1px dashed currentColor; }
 
-/* Shared monochrome placeholder for the sample pet. */
-.kongi-avatar {
-  position: relative;
-  width: 72px;
-  aspect-ratio: 1;
-  margin-block: 8px;
-  color: inherit;
+.welcome-screen {
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  text-align: center;
 }
 
-.partner-slot .kongi-avatar { width: min(100%, 152px); }
-
-.kongi-avatar__sprout {
-  position: absolute;
-  top: 9%;
-  left: 49%;
-  width: 2%;
-  height: 25%;
-  background: currentColor;
+.welcome-content { display: grid; justify-items: center; gap: 12px; width: min(100%, 480px); }
+.welcome-screen h1 { font-size: clamp(1.55rem, 5vw, 2.4rem); }
+.welcome-partner { width: 128px; height: 128px; object-fit: contain; }
+.welcome-goals {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 22px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
 }
-
-.kongi-avatar__sprout::before,
-.kongi-avatar__sprout::after {
-  content: '';
-  position: absolute;
-  top: 2%;
-  width: 700%;
-  height: 10px;
-  border: 2px solid currentColor;
-}
-
-.kongi-avatar__sprout::before { right: 0; border-radius: 80% 20% 70% 30%; transform: rotate(34deg); }
-.kongi-avatar__sprout::after { left: 0; border-radius: 20% 80% 30% 70%; transform: rotate(-34deg); }
-
-.kongi-avatar__face {
-  position: absolute;
-  inset: 28% 8% 6%;
-  border: 2px solid currentColor;
-  border-radius: 54% 46% 48% 52% / 59% 56% 44% 41%;
-}
-
-.kongi-avatar__face::before,
-.kongi-avatar__face::after { content: ''; position: absolute; }
-
-.kongi-avatar__face::before {
-  inset: 39% 25% 35%;
-  background:
-    radial-gradient(circle at 15% 45%, currentColor 0 14%, transparent 16%),
-    radial-gradient(circle at 85% 45%, currentColor 0 14%, transparent 16%);
-}
-
-.kongi-avatar__face::after {
-  top: 55%;
-  left: 43%;
-  width: 14%;
-  height: 13%;
-  border-bottom: 2px solid currentColor;
-  border-radius: 50%;
-}
-
-.kongi-avatar[data-stage='2'] .kongi-avatar__sprout::before,
-.kongi-avatar[data-stage='2'] .kongi-avatar__sprout::after {
-  width: 1250%;
-  height: 15px;
-  background: currentColor;
-}
-
-.kongi-avatar[data-stage='3'] .kongi-avatar__sprout::before,
-.kongi-avatar[data-stage='3'] .kongi-avatar__sprout::after { display: none; }
-
-.kongi-avatar__flower {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 1.15rem;
-  line-height: 1;
-}
-
-.partner-slot .kongi-avatar__flower { font-size: 1.9rem; }
+.welcome-goals li { display: grid; }
+.welcome-content button { min-height: 44px; padding: 8px 18px; margin-top: 8px; }

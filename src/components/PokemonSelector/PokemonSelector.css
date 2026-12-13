@@ -11,7 +11,8 @@
 .pokemon-selector__header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-bottom: var(--space-3, 12px);
 }
 
@@ -53,7 +54,7 @@
   font-family: inherit;
 }
 
-.pokemon-selector__item:hover {
+.pokemon-selector__item:enabled:hover {
   border-color: var(--color-primary-hover, #37513F);
   transform: translateY(-2px);
 }
@@ -89,3 +90,20 @@
   text-align: center;
   word-break: keep-all;
 }
+.pokemon-selector__grid { margin-top: 12px; }
+
+.pokemon-selector__locked-art {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 4px;
+  border: 1px dashed currentColor;
+  border-radius: 12px;
+  font-size: 1.25rem;
+}
+
+.pokemon-selector__item:disabled { opacity: 1; }
+
+.pokemon-selector__title { margin: 0; }
+.pokemon-selector__tickets { white-space: nowrap; font-variant-numeric: tabular-nums; }

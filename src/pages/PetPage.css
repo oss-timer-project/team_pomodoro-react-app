@@ -30,6 +30,7 @@
 }
 
 .pet-page__subject-tabs {
+  align-items: center;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2, 8px);
@@ -155,3 +156,39 @@
   color: var(--color-primary, #46634f);
   font-variant-numeric: tabular-nums;
 }
+
+.pet-demo-controls {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+}
+
+.pet-stages__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 8px;
+  padding: 0;
+  margin-block: 12px 16px;
+  list-style: none;
+}
+
+.pet-stages__step {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid var(--color-control-border, #768576);
+  border-radius: 10px;
+  font-size: .85rem;
+  text-align: center;
+}
+
+.pet-stages__step[aria-current='step'] {
+  outline: 2px solid var(--color-primary, #46634f);
+  outline-offset: -2px;
+}
+
+.pet-stages__step img { object-fit: contain; }

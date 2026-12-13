@@ -1,4 +1,4 @@
-export default function SubjectSelector({ subjects, selectedSubject, onSelect, onAdd, disabled }) {
+export default function SubjectSelector({ subjects, selectedSubject, onSelect, onAdd, onRemove, disabled }) {
   const addSubject = () => {
     const name = window.prompt('추가할 과목을 입력하세요');
     if (name) onAdd(name.trim());
@@ -13,8 +13,14 @@ export default function SubjectSelector({ subjects, selectedSubject, onSelect, o
           onChange={(event) => onSelect(event.target.value)}>
           {subjects.map((subject) => <option key={subject} value={subject}>{subject}</option>)}
         </select>
-        <button type="button" disabled={disabled} onClick={addSubject}>+ 과목 추가</button>
+        <div className="subject-edit-actions">
+          <button type="button" disabled={disabled} onClick={addSubject}>+ 과목 추가</button>
+          <button type="button" disabled={disabled || subjects.length <= 1} onClick={onRemove}>
+            과목 삭제
+          </button>
+        </div>
       </div>
+      {subjects.length === 1 && <p>공부 과목은 하나 이상 필요해요.</p>}
     </div>
   );
 }
