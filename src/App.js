@@ -1,196 +1,196 @@
-//기존 import 목록
-
 import './App.css';
-import Header from './components/Header/header'
-import Controls from './components/Controls/controls'
-import TimerDisplay from './components/TimerDisplay/timerdisplay'
-import Button from './components/Button/button'
-import Settings from './components/Settings/settings'
 import { useState, useEffect } from 'react';
-import useSound from 'use-sound'
-import timesUpSfx from './sounds/timesUp.mp3'
+import useSound from 'use-sound';
+import Header from './components/Header/header';
+import Controls from './components/Controls/controls';
+import TimerDisplay from './components/TimerDisplay/timerdisplay';
+import SubjectSelector from './components/SubjectSelector/SubjectSelector';
+import useStudyTimes from './components/hook/useStudyTimes';
+import SubjectDisplay from './page/subjectDisplay';
+import timesUpSfx from './sounds/timesUp.mp3';
 
-//추가 import
+const durations = { pomo: 25, short: 5 };
+const volume = 0;
+const SUBJECTS_KEY = 'pomodoro.subjects';
+const samplePet = { name: '콩이' };
+const xpPerLevel = durations.pomo * 60;
+const tabs = [
+  ['records', '공부 기록'],
+  ['timer', '타이머'],
+  ['pokemon', '포켓몬 성장'],
+];
 
-import SubjectSelector from "./components/SubjectSelector/SubjectSelector";
-import UseStudyTimes from "./components/hook/useStudyTimes";
-import SubjectDisplay from "./page/subjectDisplay";
+function readSavedSubjects() {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(SUBJECTS_KEY));
+    return Array.isArray(saved)
+      ? saved.filter((subject) => typeof subject === 'string' && subject.trim()).map((subject) => subject.trim())
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function formatTime(seconds) {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+function KongiAvatar() {
+  return (
+    <div className="kongi-avatar" aria-hidden="true">
+      <span className="kongi-avatar__sprout" />
+      <span className="kongi-avatar__face" />
+    </div>
+  );
+}
 
 function App() {
+  const [activeTab, setActiveTab] = useState('timer');
+  const [timerMode, setTimerMode] = useState('pomo');
+  const [secondsLeft, setSecondsLeft] = useState(durations.pomo * 60);
+  const [isActive, setIsActive] = useState(false);
+  const [timesUp] = useSound(timesUpSfx, { volume });
+  const { studyTimes, recordStudySecond } = useStudyTimes();
+  const [subjects, setSubjects] = useState(() => [
+    ...new Set(['국어', '영어', '수학', ...readSavedSubjects(), ...studyTimes.keys()]),
+  ]);
+  const [selectedSubject, setSelectedSubject] = useState('국어');
 
-  //기존 state
-  const [ settingsVisible, setSettingsVisible ] = useState(false)
-  const [ timerMode, setTimerMode ] = useState('pomo')   // options: pomo, short, long
-  const [ pomoLength, setPomoLength ] = useState(25)
-  const [ shortLength, setShortLength ] = useState(3)
-  const [ longLength, setLongLength ] = useState(15)
-  const [ fontPref, setFontPref ] = useState('kumbh')         // options: kumbh, roboto, space
-  const [ accentColor, setAccentColor ] = useState('default') // options: default, blue, purple
-  const [ secondsLeft, setSecondsLeft] = useState(pomoLength * 60)
-  const [ isActive, setIsActive ] = useState(false)
-  const [ buttonText, setButtonText ] = useState('START')
+  const addSubject = (name) => {
+    if (!name) return;
+    const availableSubjects = [...new Set([...subjects, ...readSavedSubjects()])];
+    if (availableSubjects.includes(name)) {
+      window.alert('이미 존재하는 과목입니다.');
+      return;
+    }
+    const nextSubjects = [...availableSubjects, name];
+    try {
+      window.localStorage.setItem(SUBJECTS_KEY, JSON.stringify(nextSubjects));
+    } catch {
+      window.alert('이 브라우저에 과목을 저장할 수 없어요. 현재 화면에서만 추가됩니다.');
+    }
+    setSubjects(nextSubjects);
+    setSelectedSubject(name);
+  };
 
-  const [ volume, setVolume ] = useState(1)
-  const [ timesUp ] = useSound(timesUpSfx, {
-                                volume: volume,
-                              })
-
-//추가 state
-
-const { studyTimes, recordStudySecond } = UseStudyTimes();
-
-//선택 가능 과목 배열
-const [subjects, setSubjects] = useState(() => [
-  ...new Set(["국어", "영어", "수학", ...studyTimes.keys()]),
-]);
-
-//과목 선택
-const [selectedSubject, setSelectedSubject] = useState("국어");
-
-//과목 추가
-const addSubject = (name) => {
-  if (!name) return;
-  if (subjects.includes(name)) {alert("이미 존재하는 과목입니다.");
-    
-    
-    return;
-  }
-  setSubjects([...subjects, name]);
-  setSelectedSubject(name);};
-
-  //탭 선택 여부, 기본 설정은 메인페이지
-  //탭 main,myPet, mySubject
-const [activeTab, setActiveTab]= useState("main");
-
+  const selectMode = (mode) => {
+    setIsActive(false);
+    setTimerMode(mode);
+    setSecondsLeft(durations[mode] * 60);
+  };
 
   useEffect(() => {
-    if (!isActive) return
+    if (!isActive) return;
 
     if (secondsLeft <= 0) {
-      setIsActive(false)
-      setButtonText('')
-      timesUp()
-      return
+      setIsActive(false);
+      timesUp();
+      return;
     }
 
     const timeout = setTimeout(() => {
-      if (timerMode === 'pomo') recordStudySecond(selectedSubject)
-      setSecondsLeft(secondsLeft - 1)
-    }, 1000)
+      if (timerMode === 'pomo') recordStudySecond(selectedSubject);
+      setSecondsLeft(secondsLeft - 1);
+    }, 1000);
 
-    return () => clearTimeout(timeout)
+    return () => clearTimeout(timeout);
   }, [isActive, secondsLeft, timesUp, timerMode, selectedSubject, recordStudySecond]);
 
-
-  const toggleSettingsVisibility = (event) => {
-    setSettingsVisible(!settingsVisible)
-  }
-
-  const formatTimeLeft = (seconds) => {
-    return(`${Math.floor(seconds / 60)}:${
-            (seconds % 60 > 9)
-              ? seconds % 60
-              : '0' + seconds % 60
-          }`)
-  }
-
-  const calcPercentage = () => {
-    if(timerMode === 'pomo') {
-      return((secondsLeft / (pomoLength * 60)) * 100)
-    }
-    if(timerMode === 'short') {
-      return((secondsLeft / (shortLength * 60)) * 100)
-    }
-    if(timerMode === 'long') {
-      return((secondsLeft / (longLength * 60)) * 100)
-    }
-    
-  }
+  const totalStudySeconds = [...studyTimes.values()].reduce((total, seconds) => total + seconds, 0);
+  const level = Math.floor(totalStudySeconds / xpPerLevel) + 1;
+  const levelXp = totalStudySeconds % xpPerLevel;
+  const duration = durations[timerMode] * 60;
+  const nextMode = timerMode === 'pomo' ? 'short' : 'pomo';
 
   return (
     <div className="pomodoro-app">
-      <Header title="pomodoro" />
-      <nav aria-label="페이지 선택">
-      <button type="button" onClick={() => setActiveTab("main")}>
-         메인
-      </button>
-       <button type="button" onClick={() => setActiveTab("mySubject")}>
-         공부 시간 상세
-      </button>
-      <button type="button" onClick={() => setActiveTab("myPet")}>
-        펫 양육 상세
-        </button>
+      <header className="app-header">
+        <Header title="Pomodoro" />
+      </header>
+
+      <main className="app-main">
+        {activeTab === 'timer' && (
+          <section className="timer-layout" aria-labelledby="timer-title">
+            <div className="panel timer-panel">
+              <h2 id="timer-title">타이머</h2>
+              <Controls timerMode={timerMode} durations={durations}
+                onModeChange={selectMode} volume={volume} />
+              <TimerDisplay
+                percentage={secondsLeft / duration * 100}
+                timeLeft={formatTime(secondsLeft)}
+                isActive={isActive}
+                setIsActive={setIsActive}
+                buttonText={secondsLeft === duration ? '시작' : '계속하기'}
+                volume={volume}
+                onCompleteAction={() => selectMode(nextMode)}
+                completeLabel={nextMode === 'short' ? '짧은 휴식으로 전환' : '집중으로 전환'}
+                completeMessage={nextMode === 'short' ? '집중을 마쳤어요.' : '휴식을 마쳤어요.'}
+              />
+            </div>
+            <aside className="timer-sidebar" aria-label="과목과 펫">
+              <section className="panel subject-panel">
+                <SubjectSelector subjects={subjects} selectedSubject={selectedSubject}
+                  onSelect={setSelectedSubject} onAdd={addSubject} disabled={isActive} />
+                <dl className="subject-total">
+                  <dt>{selectedSubject} 누적 집중 시간</dt>
+                  <dd>{formatTime(studyTimes.get(selectedSubject) ?? 0)}</dd>
+                </dl>
+              </section>
+              <section className="panel pet-summary" aria-labelledby="pet-summary-title">
+                <h2 id="pet-summary-title">내 펫</h2>
+                <KongiAvatar />
+                <p>{samplePet.name} · 레벨 {level}</p>
+                <button type="button" onClick={() => setActiveTab('pokemon')}>성장 화면 열기</button>
+              </section>
+            </aside>
+          </section>
+        )}
+
+        {activeTab === 'records' && <SubjectDisplay studyTimes={studyTimes} onOpenTimer={() => setActiveTab("timer")} />}
+
+        {activeTab === 'pokemon' && (
+          <section className="panel pokemon-panel" aria-labelledby="pokemon-title">
+            <div className="pokemon-header">
+              <h2 id="pokemon-title">포켓몬 성장</h2>
+              <div className="pokedex-control">
+                <button type="button" disabled aria-describedby="pokedex-status">도감</button>
+                <span id="pokedex-status">준비 중</span>
+              </div>
+            </div>
+            <div className="pokemon-layout">
+              <section className="partner-slot" aria-labelledby="partner-title">
+                <h3 className="section-heading" id="partner-title">내 파트너</h3>
+                <KongiAvatar />
+                <p>{samplePet.name} · 레벨 {level}</p>
+                <p>샘플 파트너</p>
+              </section>
+              <section aria-labelledby="growth-title">
+                <h3 className="section-heading" id="growth-title">성장 현황</h3>
+                <dl className="pokemon-details">
+                  <div><dt>누적 집중 시간 (분:초)</dt><dd>{formatTime(totalStudySeconds)}</dd></div>
+                  <div><dt>누적 경험치</dt><dd>{totalStudySeconds} XP</dd></div>
+                  <div><dt>레벨</dt><dd>{level}</dd></div>
+                  <div>
+                    <dt><span id="growth-progress-label">다음 레벨 진행도</span></dt>
+                    <dd><progress aria-labelledby="growth-progress-label" value={levelXp} max={xpPerLevel} /></dd>
+                  </div>
+                  <div><dt>다음 레벨까지 (분:초)</dt><dd>{formatTime(xpPerLevel - levelXp)}</dd></div>
+                </dl>
+                <p>집중 1초마다 1 XP, 누적 집중 25분마다 레벨이 올라가요.</p>
+              </section>
+            </div>
+          </section>
+        )}
+      </main>
+      <nav className="app-nav" aria-label="페이지 선택">
+        {tabs.map(([id, label]) => (
+          <button key={id} type="button"
+            aria-current={activeTab === id ? 'page' : undefined}
+            onClick={() => setActiveTab(id)}>
+            {label}
+          </button>
+        ))}
       </nav>
-
-{activeTab === "main" && (
-  <>
-      <Controls
-        timerMode={timerMode}
-        setTimerMode={setTimerMode}
-        setSecondsLeft={setSecondsLeft}
-        pomoLength={pomoLength}
-        shortLength={shortLength}
-        longLength={longLength}
-        setIsActive={setIsActive}
-        buttonText={buttonText}
-        setButtonText={setButtonText}
-        volume={volume}
-        />
-      <TimerDisplay
-        timerMode={timerMode}
-        percentage={calcPercentage()}
-        timeLeft={formatTimeLeft(secondsLeft)}
-        isActive={isActive}
-        setIsActive={setIsActive}
-        buttonText={buttonText}
-        setButtonText={setButtonText}
-        volume={volume}
-        setVolume={setVolume}
-        />
-      <Button type="settings" toggleVisibility={toggleSettingsVisibility} />
-      <Settings visible={settingsVisible}
-                toggleSettingsVisibility={toggleSettingsVisibility} 
-                pomoLength={pomoLength}
-                setPomoLength={setPomoLength}
-                shortLength={shortLength}
-                setShortLength={setShortLength}
-                longLength={longLength}
-                setLongLength={setLongLength}
-                fontPref={fontPref}
-                setFontPref={setFontPref}
-                accentColor={accentColor}
-                setAccentColor={setAccentColor}
-                closeSettings={toggleSettingsVisibility}
-                setSecondsLeft={setSecondsLeft}
-                timerMode={timerMode}
-                />
-{/*추가 경로*/}
-        <SubjectSelector
-                subjects={subjects}
-                selectedSubject={selectedSubject}
-                onSelect={setSelectedSubject}
-                  onAdd={addSubject}/>
-          <p>
-            {selectedSubject} 누적 공부 시간{" "}
-            {formatTimeLeft(studyTimes.get(selectedSubject) ?? 0)}
-          </p>
-        </>
-      )}
-
-
-{/*여기부터 과목 선택 페이지 */}
-
-{activeTab === "mySubject" && (
-        <SubjectDisplay 
-        subjects={subjects} 
-        studyTimes={studyTimes} />
-      )}
-
-      {activeTab === "myPet" && (
-        <section>
-          <p>아직 구현 안됨</p>
-        </section>
-      )}
     </div>
   );
 }

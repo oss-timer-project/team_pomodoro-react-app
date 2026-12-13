@@ -1,140 +1,86 @@
-@import url("https://fonts.googleapis.com/css2?family=Kumbh+Sans:wght@300;400;700&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;700&display=swap");
-@import url("https://fonts.googleapis.com/css2?family=Space+Mono:wght@700&display=swap");
-
-* {
-  padding: 0;
-  margin: 0;
-  box-sizing: border-box;
+body {
+  line-height: 1.55;
 }
 
-:root { /*백그라운드 바디 원래 색 : 1e213f*/
-  --accent-color: #f87070;
-  --background-body: #ffffff;
-  --text: #d7e0ff;
-  --text-dark: #1e213f;
-  --background-preferences: #ffffff;
-  --input-background: #eff1fa;
+.pomodoro-app *, .pomodoro-app *::before, .pomodoro-app *::after { box-sizing: border-box; }
+.pomodoro-app button, .pomodoro-app select { font: inherit; }
+.pomodoro-app button { cursor: pointer; }
+.pomodoro-app :disabled { cursor: default; opacity: .65; }
+.pomodoro-app :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.pomodoro-app h1, .pomodoro-app h2, .pomodoro-app p, .pomodoro-app dl, .pomodoro-app dd { margin: 0; }
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 18px max(20px, calc((100% - 960px) / 2));
+}
+
+.app-header h1 { font-size: 1.4rem; letter-spacing: -.04em; }
+.app-nav, .controls { display: flex; gap: 4px; padding: 4px; }
+.app-nav button, .controls__button {
+  padding: 9px 14px;
+  min-height: 44px;
+  font-weight: 700;
+}
+.app-nav button[aria-current], .controls__button[aria-pressed='true'] { text-decoration: underline; text-underline-offset: .2em; }
+.controls__button span { margin-inline-start: 6px; font-size: .8rem; }
+
+.app-main { max-width: 1000px; margin: 0 auto; padding: clamp(24px, 6vw, 66px) 20px; }
+.timer-layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.panel {
+  padding: clamp(18px, 4vw, 36px);
+}
+.panel h2 { font-size: 1.35rem; }
+.panel p { margin-top: 8px; }
+.timer-panel { display: grid; justify-items: center; gap: 26px; }
+
+.timer { width: min(100%, 320px); padding: 10px; }
+.timer__display { padding: 10px; }
+.timer__content { display: grid; justify-items: center; gap: 5px; width: 80%; text-align: center; }
+.timer__time { font-size: clamp(2.1rem, 8vw, 3.9rem); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; letter-spacing: -.05em; }
+.timer__content [role='status'] { font-size: .85rem; }
+.display__start-pause { padding: 7px 13px; min-height: 44px; font-size: .9rem; }
+
+.subject-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.subject-actions select, .subject-actions button {
+  max-width: 100%;
+  padding: 8px 10px;
+  min-height: 44px;
+}
+.subject-actions select { flex: 1; min-width: 90px; }
+.subject-panel .subject-total { margin-top: 24px; padding-top: 16px; }
+.subject-total dt, .pokemon-details dt { font-size: .9rem; }
+.subject-total dd { font-size: 1.8rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.record-list div, .pokemon-details div { display: flex; justify-content: space-between; gap: 12px; padding: 14px 0; }
+.subject-display .record-list, .pokemon-panel .pokemon-details { margin-top: 18px; }
+.record-list dt { font-weight: 600; overflow-wrap: anywhere; }
+.record-list dd { flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.records-empty { margin-top: 20px; padding: 24px; }
+
+@media (max-width: 670px) {
+  .timer-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 360px) {
+  .app-nav button, .controls__button { padding-inline: 9px; font-size: .9rem; }
+}
+.preferences {
+  --background-preferences: #fff;
   --background-timer: #161932;
+  --text-dark: #1e213f;
   --settings-heading: #161932;
+  --input-background: #eff1fa;
+  --font-default: Inter, 'Noto Sans KR', sans-serif;
+  --font-roboto-slab: 'Roboto Slab', serif;
+  --font-space-mono: 'Space Mono', monospace;
   --default-accent: #f87070;
   --blue-accent: #70f3f8;
   --purple-accent: #d881f8;
-
-  --font-current: "Kumbh Sans", sans-serif;
-  --font-default: "Kumbh Sans", sans-serif;
-  --font-roboto-slab: "Roboto Slab", serif;
-  --font-space-mono: "Space Mono", monospace;
 }
-
-html,
-body {
-  height: 100%;
-}
-
-body {
-  display: flex;
-  justify-content: center;
-  background: var(--background-body);
-}
-
-.pomodoro-app {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  height: 667px;
-  font-family: var(--font-current);
-}
-
-h1 {
-  font-family: "Kumbh Sans", sans-serif;
-  color: var(--text);
-  text-align: center;
-  font-style: normal;
-  font-weight: bold;
-  font-size: 24px;
-  line-height: 24px;
-  margin-top: 32px;
-}
-
-.controls {
-  display: flex;
-  justify-content: space-between;
-  background: var(--background-timer);
-  border-radius: 31.5px;
-  width: 327px;
-  min-height: 63px;
-  padding: 8px 6px 8px 6px;
-  margin: 45px 0 48px 0;
-  z-index: 100;
-}
-
-/* hide radio inputs so the labels can be styled */
-/* display: none; will make them unfocusable / no keyboard navigation */
-.controls input[type="radio"] {
-  opacity: 0;
-  position: fixed;
-  width: 0;
-}
-
-.controls__button {
-  display: flex;
-  align-items: center;
-  height: 48px;
-  border: none;
-  border-radius: 26.5px;
-  background: var(--background-timer);
-  padding: 0 15px 0 15px;
-
-  font-family: var(--font-current);
-  font-style: normal;
-  font-weight: bold;
-  font-size: 12px;
-  text-align: center;
-  color: var(--text);
-  mix-blend-mode: normal;
-  opacity: 0.4;
-  cursor: pointer;
-}
-
-.controls input[type="radio"]:checked + label {
-  color: var(--text-dark);
-  opacity: 1;
-  background: var(--accent-color);
-  animation-name: fade;
-  animation-timing-function: ease-in;
-  animation-duration: 0.05s;
-}
-
-.timer {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-shrink: 0;
-  width: 300px;
-  height: 300px;
-  border-radius: 90%;
-  background: linear-gradient(315deg, #2e325a 0%, #0e112a 100%);
-  box-shadow: -50px -50px 100px #272c5a, 50px 50px 100px #121530;
-  cursor: pointer;
-}
-
-.timer:active {
-  transform: scale(0.98);
-}
-
-.timer__display {
-  /* display: flex; */
-  /* justify-content: center; */
-  /* align-items: center; */
-  /* flex-wrap: wrap; */
-  height: 89.26%;
-  width: 89.26%;
-  padding: 11px;
-  border-radius: 90%;
-  background: var(--background-timer);
-}
-
 button.display__mute {
   width: 25px;
   height: 25px;
@@ -153,20 +99,7 @@ button:focus:not(:focus-visible) {
   outline: 0;
 }
 
-.display__start-pause {
-  margin-top: 50%;
-  font-family: var(--font-default);
-  font-weight: bold;
-  font-size: 16px;
-  background-color: var(--background-timer);
-  border: 0;
-  color: var(--text);
-  line-height: 16px;
-  letter-spacing: 15px;
-  margin-right: -15px; /* Accounts for extra whitespace letter-spacing introduced */
-  transition: transform 0.2s ease-in-out;
-  cursor: pointer;
-}
+
 
 .pomodoro-app__preferences {
   margin-top: 79px;
@@ -249,7 +182,7 @@ button:focus:not(:focus-visible) {
   cursor: pointer;
 }
 
-h3 {
+ .preferences h3 {
   width: 100%;
   text-align: center;
   font-family: var(--font-default);
@@ -276,7 +209,7 @@ h3 {
   row-gap: 8px;
 }
 
-label {
+.preferences label {
   font-family: var(--font-default);
   font-style: normal;
   font-weight: bold;
@@ -287,7 +220,7 @@ label {
   opacity: 0.4;
 }
 
-input {
+.preferences input {
   width: 140px;
   height: 40px;
   padding-left: 16px;
@@ -455,30 +388,6 @@ input[type="number"]::-webkit-inner-spin-button:active {
 }
 
 @media screen and (min-width: 600px) {
-  h1 {
-    font-size: 32px;
-    line-height: 32px;
-    margin-top: 48px;
-  }
-
-  .pomodoro-app {
-    height: 100%;
-  }
-
-  .controls {
-    width: 373px;
-    margin: 55px 0 45px 0;
-  }
-
-  .controls__button {
-    font-size: 14px;
-  }
-
-  .timer {
-    width: 410px;
-    height: 410px;
-  }
-
   .pane__close-preferences {
     right: 36px;
     top: 39px;
@@ -548,11 +457,11 @@ input[type="number"]::-webkit-inner-spin-button:active {
     column-gap: 22px;
   }
 
-  label {
+  .preferences label {
     grid-row: 1;
   }
 
-  input {
+  .preferences input {
     grid-row: 2;
   }
 }
@@ -561,4 +470,95 @@ input[type="number"]::-webkit-inner-spin-button:active {
   .preferences__pane {
     top: 155px;
   }
+}
+
+.pomodoro-app .section-heading { margin: 20px 0 0; font-size: 1rem; }
+.record-summary { display: flex; flex-wrap: wrap; gap: 16px 36px; }
+.subject-display .record-summary, .pokemon-layout { margin-top: 20px; }
+.record-summary dd { font-weight: 700; }
+.records-empty button, .pokemon-layout button { margin-top: 12px; min-height: 44px; }
+.pokemon-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; }
+.pokemon-layout .section-heading { margin-top: 0; }
+
+@media (max-width: 670px) {
+  .pokemon-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+.pomodoro-app { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+.app-main { flex: 1; width: 100%; }
+.app-nav {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  justify-content: center;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid currentColor;
+  background: Canvas;
+  color: CanvasText;
+}
+.app-nav button { flex: 1; max-width: 180px; }
+.timer-sidebar { display: grid; gap: 20px; }
+.pet-summary button, .pokedex-control button { margin-top: 8px; min-height: 44px; }
+.pokemon-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.pokedex-control { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.pokedex-control button { margin-top: 0; }
+.partner-slot { min-height: 180px; padding: 16px; border: 1px dashed currentColor; }
+
+/* Shared monochrome placeholder for the sample pet. */
+.kongi-avatar {
+  position: relative;
+  width: 72px;
+  aspect-ratio: 1;
+  margin-block: 8px;
+  color: inherit;
+}
+
+.partner-slot .kongi-avatar { width: min(100%, 152px); }
+
+.kongi-avatar__sprout {
+  position: absolute;
+  top: 9%;
+  left: 49%;
+  width: 2%;
+  height: 25%;
+  background: currentColor;
+}
+
+.kongi-avatar__sprout::before,
+.kongi-avatar__sprout::after {
+  content: '';
+  position: absolute;
+  top: 2%;
+  width: 700%;
+  height: 10px;
+  border: 2px solid currentColor;
+}
+
+.kongi-avatar__sprout::before { right: 0; border-radius: 80% 20% 70% 30%; transform: rotate(34deg); }
+.kongi-avatar__sprout::after { left: 0; border-radius: 20% 80% 30% 70%; transform: rotate(-34deg); }
+
+.kongi-avatar__face {
+  position: absolute;
+  inset: 28% 8% 6%;
+  border: 2px solid currentColor;
+  border-radius: 54% 46% 48% 52% / 59% 56% 44% 41%;
+}
+
+.kongi-avatar__face::before,
+.kongi-avatar__face::after { content: ''; position: absolute; }
+
+.kongi-avatar__face::before {
+  inset: 39% 25% 35%;
+  background:
+    radial-gradient(circle at 15% 45%, currentColor 0 14%, transparent 16%),
+    radial-gradient(circle at 85% 45%, currentColor 0 14%, transparent 16%);
+}
+
+.kongi-avatar__face::after {
+  top: 55%;
+  left: 43%;
+  width: 14%;
+  height: 13%;
+  border-bottom: 2px solid currentColor;
+  border-radius: 50%;
 }

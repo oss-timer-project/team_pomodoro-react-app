@@ -1,63 +1,25 @@
-import React from 'react'
-import useSound from 'use-sound'
-import clickSfx from '../../sounds/slide.mp3'
+import React from 'react';
+import useSound from 'use-sound';
+import clickSfx from '../../sounds/slide.mp3';
 
-const Controls = ({ timerMode,
-                    setTimerMode,
-                    setSecondsLeft,
-                    pomoLength,
-                    shortLength,
-                    longLength,
-                    setIsActive,
-                    setButtonText,
-                    volume
-                  }) => {
+const modes = [['pomo', '집중'], ['short', '짧은 휴식']];
 
-  const [playSfx] = useSound(clickSfx, { volume: volume });
+export default function Controls({ timerMode, durations, onModeChange, volume }) {
+  const [playSfx] = useSound(clickSfx, { volume });
 
-  const handleModeChange = (event) => {
-    setTimerMode(event.target.id)
-    setIsActive(false)
-    setButtonText('START')
-    switch(event.target.id) {
-      case 'short':
-        setSecondsLeft(shortLength * 60)
-        break
-      case 'long':
-        setSecondsLeft(longLength * 60)
-        break
-      default:
-        setSecondsLeft(pomoLength * 60)
-    }
-  }
-
-  return(
-    <form className="controls">
-      <input  type="radio" 
-              id="pomo" 
-              name="mode" 
-              checked={timerMode === 'pomo'}
-              onClick={playSfx} 
-              onChange={handleModeChange} />
-      <label  htmlFor="pomo" className="controls__button">pomodoro</label>
-
-      <input  type="radio" 
-              id="short" 
-              name="mode" 
-              checked={timerMode === 'short'}
-              onClick={playSfx} 
-              onChange={handleModeChange} />
-      <label htmlFor="short"  className="controls__button">short break</label>
-      
-      <input  type="radio" 
-              id="long" 
-              name="mode" 
-              checked={timerMode === 'long'}
-              onClick={playSfx} 
-              onChange={handleModeChange} />
-      <label htmlFor="long"  className="controls__button">long break</label>
-    </form>
-  )
+  return (
+    <div className="controls" role="group" aria-label="타이머 모드">
+      {modes.map(([mode, label]) => (
+        <button key={mode} type="button" className="controls__button"
+          aria-pressed={timerMode === mode}
+          onClick={() => {
+            if (timerMode === mode) return;
+            playSfx();
+            onModeChange(mode);
+          }}>
+          {label}{durations && <span>{durations[mode]}분</span>}
+        </button>
+      ))}
+    </div>
+  );
 }
-
-export default Controls
